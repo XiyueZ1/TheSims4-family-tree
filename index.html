@@ -190,17 +190,18 @@
         </div>
         <div class="count" id="mCount"></div>
         <div class="tablewrap" style="max-height:420px"><table>
-          <thead><tr><th>候选</th><th>性别</th><th>年龄段</th><th>婚姻状态</th><th>家庭</th><th>住址</th></tr></thead>
+          <thead><tr><th>候选</th><th>性别</th><th>年龄段</th><th>种族</th><th>婚姻状态</th><th>家庭</th><th>住址</th></tr></thead>
           <tbody id="mBody"></tbody></table></div>
       </div>
 
       <div class="card">
         <h2>全部小人</h2>
         <div class="filters">
+          <select id="sKind"><option value="">全部种族</option><option value="human">人类</option><option value="any">所有特殊种族</option><option value="alien">外星人</option><option value="vampire">吸血鬼</option><option value="mermaid">人鱼</option><option value="witch">法师</option><option value="werewolf">狼人</option><option value="fairy">仙子</option><option value="ghost">鬼魂</option><option value="servo">机器人</option><option value="plant">植物人</option><option value="reaper">死神</option><option value="skeleton">骷髅</option><option value="scarecrow">稻草人</option></select>
           <select id="sAge"><option value="">全部年龄段</option></select>
           <select id="sSex"><option value="">全部性别</option><option value="M">男</option><option value="F">女</option></select>
           <select id="sLife"><option value="alive" selected>在世</option><option value="dead">已去世</option><option value="">在世和去世</option></select>
-          <select id="sMar"><option value="">全部婚姻状态</option><option value="single">单身</option><option value="married">已婚</option><option value="engaged">已订婚</option><option value="ex">离异或丧偶</option><option value="partner">有孩子但未婚</option></select>
+          <select id="sMar"><option value="">全部婚姻状态</option><option value="single">单身</option><option value="married">已婚</option><option value="engaged">已订婚</option><option value="ex">离异或丧偶</option><option value="partner">单身，有孩</option></select>
           <select id="sTown"><option value="">全部城镇</option><option value="none">没有住处</option></select>
           <select id="sPar"><option value="">父母不限</option><option value="has">有父母记录</option><option value="none">没有父母记录</option></select>
           <select id="sSib"><option value="">兄弟姐妹不限</option><option value="has">有兄弟姐妹</option><option value="none">没有兄弟姐妹</option></select>
@@ -211,7 +212,7 @@
         </div>
         <div class="count" id="sCount"></div>
         <div class="tablewrap" style="max-height:600px"><table>
-          <thead><tr><th>名字</th><th>性别</th><th>年龄段</th><th>婚姻状态</th><th>家庭</th><th>住址</th><th>父亲</th><th>母亲</th><th>兄弟姐妹</th><th class="num">子女</th><th></th></tr></thead>
+          <thead><tr><th>名字</th><th>性别</th><th>年龄段</th><th>种族</th><th>婚姻状态</th><th>家庭</th><th>住址</th><th>父亲</th><th>母亲</th><th>兄弟姐妹</th><th class="num">子女</th><th></th></tr></thead>
           <tbody id="sBody"></tbody></table></div>
         <p class="legend">婚姻状态来自存档里的配偶、订婚和前配偶记录。恋爱中但还没订婚的情侣，存档里这部分还读不出来，会显示为单身。点名字可以看族谱，点“找对象”会在上面的配对助手里列出候选。</p>
       </div>
@@ -369,7 +370,7 @@ const EN = {
  "已婚": "Married",
  "已订婚": "Engaged",
  "离异或丧偶": "Divorced or widowed",
- "有孩子但未婚": "Has children, not married",
+ "单身，有孩": "Single, with children",
  "全部城镇": "All towns",
  "没有住处": "No home",
  "父母不限": "Parents: any",
@@ -446,6 +447,22 @@ const EN = {
  "如果中文名字显示成乱码，在导入设置里把字符集选为 UTF-8。": "If names look garbled, set the character set to UTF-8 in the import settings.",
  "小人的年龄段、所属家庭和 Sim ID 会写在每个人的备注里。游戏不记录出生和死亡日期，所以去世的小人只标记为“已去世”。": "Each Sim’s life stage, household and Sim ID go into their notes. The game does not record birth or death dates, so deceased Sims are only marked as deceased.",
  "存档只在你的浏览器里读取，不会上传。与 EA 和 Maxis 无关。": "Your save is read in your browser only and is never uploaded. Not affiliated with EA or Maxis.",
+ "种族": "Type",
+ "全部种族": "All types of Sims",
+ "所有特殊种族": "Any non-human",
+ "人类": "Human",
+ "外星人": "Alien",
+ "吸血鬼": "Vampire",
+ "人鱼": "Mermaid",
+ "法师": "Spellcaster",
+ "狼人": "Werewolf",
+ "仙子": "Fairy",
+ "鬼魂": "Ghost",
+ "机器人": "Servo",
+ "植物人": "PlantSim",
+ "死神": "Grim Reaper",
+ "骷髅": "Skeleton",
+ "稻草人": "Scarecrow",
  "新生儿": "Newborn",
  "婴儿": "Infant",
  "幼儿": "Toddler",
@@ -648,6 +665,23 @@ const S4G = (() => {
   const GENDER = { 4096: 'M', 8192: 'F' };
   const AGE = { 1: '新生儿', 128: '婴儿', 2: '幼儿', 4: '儿童', 8: '青少年', 16: '青年', 32: '成年', 64: '老年' };
 
+  // 种族：前六种在 occult 字段里，各占一位。其余的看小人身上的隐藏特征编号。
+  const OCCULT = [[2, 'alien'], [4, 'vampire'], [8, 'mermaid'], [16, 'witch'], [32, 'werewolf'], [64, 'fairy']];
+  const KIND_TRAIT = { 218444: 'servo', 162668: 'plant', 164296: 'plant', 16851: 'reaper', 175972: 'skeleton', 177810: 'skeleton', 178437: 'skeleton', 187088: 'scarecrow', 381402: 'ghost' };
+  // 各种死因的鬼魂（不算降灵会、冥河之类临时变的）
+  for (const t of [101676, 101679, 101680, 101681, 101682, 101683, 101684, 101685, 101704, 103599, 119951, 137461, 151547, 176264, 181918, 182185, 184951, 186331, 190748, 204157, 214409, 216974, 228335, 234848, 235995, 249747, 250224, 252849, 256353, 258168, 267992, 284363, 284364, 285905, 294292, 343869, 375452, 379066, 385224, 444624, 475485]) KIND_TRAIT[t] = 'ghost';
+  function kindsOf(b, attrs) {
+    const out = new Set();
+    const oc = sub(b, first(attrs, 17)), bits = oc ? num(b, first(oc, 1)) || 0 : 0;
+    for (const [bit, k] of OCCULT) if (bits & bit) out.add(k);
+    const tk = sub(b, first(attrs, 10));
+    for (const e of all(tk, 1)) {
+      if (e.wt !== 2) { const k = KIND_TRAIT[num(b, e)]; if (k) out.add(k); continue; }
+      for (let p = e.s; p < e.e;) { const v = varint(b, p); p = v.pos; const k = !v.hi && KIND_TRAIT[v.lo]; if (k) out.add(k); }
+    }
+    return [...out];
+  }
+
   async function load(fileBytes, log = () => {}) {
     log(X('正在读取存档结构…', 'Reading save structure…'));
     const { data: b, top, entries, get } = await extractSaveData(fileBytes);
@@ -674,7 +708,7 @@ const S4G = (() => {
         spouse: u64(b, first(s, 15)),
         fiance: u64(b, first(s, 68)),
         species: num(b, first(s, 60)) || 1,
-        dead: false, deathType: 0,
+        dead: false, deathType: 0, kinds: [],
         rel: {},   // relation_type -> sim id
         inSave: true,
       };
@@ -684,6 +718,7 @@ const S4G = (() => {
       if (attrs) {
         const death = sub(b, first(attrs, 7));
         if (death) { sim.deathType = num(b, first(death, 1)) || 0; sim.dead = sim.deathType > 0; }
+        try { sim.kinds = kindsOf(b, attrs); } catch (e) { /* 读不出种族就当人类 */ }
         const gen = sub(b, first(attrs, 14));
         for (const fe of all(gen, 1)) {
           const fr = sub(b, fe);
@@ -989,6 +1024,7 @@ const S4G = (() => {
       if (p.dead) L.push('1 DEAT Y');
       const notes = [];
       if (p.age) notes.push(X('年龄段: ', 'Life stage: ') + tr(p.age));
+      if (kindText(p)) notes.push(X('种族: ', 'Type: ') + kindText(p));
       if (p.household) notes.push(X('家庭: ', 'Household: ') + esc(p.household));
       if (p.species && p.species !== 1) notes.push(X('宠物', 'Pet'));
       if (!p.inSave) notes.push(X(p.removed ? '已被游戏从存档中清除，名字来自关系图' : '已被游戏从存档中清除', p.removed ? 'Removed from the save by the game. Name taken from the relationship graph' : 'Removed from the save by the game'));
@@ -1030,6 +1066,9 @@ const S4G = (() => {
   let model = null, fileName = '', rootId = null, doneMsg = null;
   const status = (msg, err) => { $('status').textContent = msg; $('status').className = 'status' + (err ? ' err' : ''); };
   const nameOf = (p) => p ? ((p.first || '') + ' ' + (p.last || '')).trim() || (p.inSave ? (p.household ? X('(' + p.household + '家，名字未存档)', '(' + p.household + ' household, name not saved)') : X('(名字未存档)', '(name not saved)')) : X('未知', 'Unknown')) : '';
+  const KIND = { human: '人类', alien: '外星人', vampire: '吸血鬼', mermaid: '人鱼', witch: '法师', werewolf: '狼人', fairy: '仙子', ghost: '鬼魂', servo: '机器人', plant: '植物人', reaper: '死神', skeleton: '骷髅', scarecrow: '稻草人' };
+  const kindText = (p) => (p.kinds || []).map(k => tr(KIND[k])).join(X('、', ', '));
+  const kindCell = (p) => p.kinds && p.kinds.length ? `<span class="chip green">${esc(kindText(p))}</span>` : !p.species || p.species === 1 ? tr('人类') : '';
   const sexLabel = { get M() { return tr('男'); }, get F() { return tr('女'); }, U: '' };
 
   $('drop').onclick = () => $('file').click();
@@ -1284,7 +1323,7 @@ const S4G = (() => {
       const sexCol = p.sex === 'M' ? '#2f6fe0' : p.sex === 'F' ? '#e0559a' : col('--muted');
       const fill = c.focus ? col('--soft') : col('--card');
       const stroke = c.focus ? col('--accent') : col('--line');
-      const sub = [tr(p.age), !p.inSave ? X('已清除', 'Removed') : p.dead ? tr('已去世') : ''].filter(Boolean).join(' · ');
+      const sub = [tr(p.age), kindText(p), !p.inSave ? X('已清除', 'Removed') : p.dead ? tr('已去世') : ''].filter(Boolean).join(' · ');
       const op = p.dead || !p.inSave ? 0.75 : 1;
       html += `<g class="tc" data-id="${c.id}" style="cursor:pointer" opacity="${op}">
         <rect x="${c.x}" y="${c.y}" width="${CW}" height="${CH}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${c.focus ? 2.2 : 1.2}" ${!p.inSave ? 'stroke-dasharray="5 4"' : ''}/>
@@ -1466,7 +1505,7 @@ const S4G = (() => {
         ageIdx: AGE_ORDER.indexOf(p.age) });
     }
   }
-  const MAR_LABEL = { single: '单身', married: '已婚', engaged: '已订婚', ex: '离异或丧偶', partner: '有孩子但未婚' };
+  const MAR_LABEL = { single: '单身', married: '已婚', engaged: '已订婚', ex: '离异或丧偶', partner: '单身，有孩' };
   function marText(id) {
     const s = simInfo.get(id); if (!s) return '';
     const P = model.people;
@@ -1492,7 +1531,7 @@ const S4G = (() => {
   function renderSims() {
     if (!model) return;
     const age = $('sAge').value, sex = $('sSex').value, life = $('sLife').value, mar = $('sMar').value, town = $('sTown').value,
-      par = $('sPar').value, sib = $('sSib').value, kid = $('sKid').value, q = $('sSearch').value.trim().toLowerCase(), pets = $('sPets').checked;
+      kind = $('sKind').value, par = $('sPar').value, sib = $('sSib').value, kid = $('sKid').value, q = $('sSearch').value.trim().toLowerCase(), pets = $('sPets').checked;
     let L = [...model.people.values()].filter(p => {
       if (!p.inSave) return false;
       const s = simInfo.get(p.id);
@@ -1500,6 +1539,7 @@ const S4G = (() => {
       if (!pets && p.species && p.species !== 1) return false;
       if (age === 'adult' ? s.ageIdx < 5 : age && p.age !== age) return false;
       if (sex && p.sex !== sex) return false;
+      if (kind === 'human' ? p.kinds.length || (p.species && p.species !== 1) : kind === 'any' ? !p.kinds.length : kind && !p.kinds.includes(kind)) return false;
       if (life === 'alive' && p.dead) return false;
       if (life === 'dead' && !p.dead) return false;
       if (mar && s.mar !== mar) return false;
@@ -1535,13 +1575,13 @@ const S4G = (() => {
       const unk = (x) => !(model.people.get(x) || {}).inSave;
       const bySlot = both.length === 2 && sx(pr.F) === sx(pr.M) && (unk(pr.F) || unk(pr.M));
       const dads = bySlot ? [pr.F] : both.filter(x => sx(x) === 'M' || (sx(x) === 'U' && x === pr.F)), moms = both.filter(x => !dads.includes(x));
-      return `<tr${simOnly ? ' class="hl"' : ''}><td><span class="namelink" data-focus="${p.id}">${esc(nameOf(p))}</span>${p.dead ? ' ✝' : ''}</td><td>${sexLabel[p.sex] || ''}</td><td>${esc(tr(p.age))}</td><td class="sm">${marText(p.id)}</td>`
+      return `<tr${simOnly ? ' class="hl"' : ''}><td><span class="namelink" data-focus="${p.id}">${esc(nameOf(p))}</span>${p.dead ? ' ✝' : ''}</td><td>${sexLabel[p.sex] || ''}</td><td>${esc(tr(p.age))}</td><td>${kindCell(p)}</td><td class="sm">${marText(p.id)}</td>`
         + `<td>${s.hh ? `<span class="namelink" data-hh="${s.hh.id}">${esc(s.hh.name || X('(无名)', '(unnamed)'))}</span>` : ''}</td><td>${addrText(s)}</td>`
         + `<td class="sm">${nameLinks(dads)}</td><td class="sm">${nameLinks(moms)}</td><td class="sm">${nameLinks(s.sib)}</td><td class="num">${s.kids.length || ''}</td>`
         + `<td>${adult ? `<button class="btn-s" data-match="${p.id}">${X('找对象', 'Find match')}</button>` : ''}</td></tr>`;
     }).join('');
   }
-  ['sAge', 'sSex', 'sLife', 'sMar', 'sTown', 'sPar', 'sSib', 'sKid', 'sSort', 'sPets'].forEach(id => $(id).addEventListener('change', () => { simOnly = null; renderSims(); }));
+  ['sKind', 'sAge', 'sSex', 'sLife', 'sMar', 'sTown', 'sPar', 'sSib', 'sKid', 'sSort', 'sPets'].forEach(id => $(id).addEventListener('change', () => { simOnly = null; renderSims(); }));
   $('sSearch').addEventListener('input', () => { simOnly = null; renderSims(); });
 
   // info bar under the family tree
@@ -1555,7 +1595,7 @@ const S4G = (() => {
     const item = (k, v) => v ? `<span><span class="k">${k}</span>${v}</span>` : '';
     const adult = s.ageIdx >= 4 && !p.dead;
     box.innerHTML = `<b>${esc(nameOf(p))}</b>${p.dead ? ' ✝' : ''}`
-      + item('', [sexLabel[p.sex], tr(p.age)].filter(Boolean).join(' · '))
+      + item('', [sexLabel[p.sex], tr(p.age), kindText(p)].filter(Boolean).join(' · '))
       + item(X('婚姻', 'Relationship'), marText(p.id))
       + item(X('家庭', 'Household'), s.hh ? `<span class="namelink" data-hh="${s.hh.id}">${esc(s.hh.name || X('(无名)', '(unnamed)'))}</span>` : '')
       + item(X('住址', 'Home'), s.lot ? addrText(s) : '')
@@ -1596,7 +1636,7 @@ const S4G = (() => {
   function setMatch(id) {
     matchId = id;
     const p = model.people.get(id), s = simInfo.get(id);
-    $('mChosen').innerHTML = X('为 ', 'Matches for ') + `<b class="namelink" data-focus="${id}">${esc(nameOf(p))}</b>` + X('（', ' (') + [sexLabel[p.sex] || '', esc(tr(p.age)), marText(id)].filter(Boolean).join(LIST()) + X('）找对象', ')');
+    $('mChosen').innerHTML = X('为 ', 'Matches for ') + `<b class="namelink" data-focus="${id}">${esc(nameOf(p))}</b>` + X('（', ' (') + [sexLabel[p.sex] || '', esc(tr(p.age)), kindText(p), marText(id)].filter(Boolean).join(LIST()) + X('）找对象', ')');
     if (s.mar === 'married' || s.mar === 'engaged') $('mChosen').innerHTML += ' <span class="chip grey">' + X('注意：这个小人已经有配偶或未婚夫妻', 'Note: this Sim is already married or engaged') + '</span>';
     renderMatch();
   }
@@ -1627,7 +1667,7 @@ const S4G = (() => {
     $('mCount').textContent = X(`找到 ${L.length} 个候选，同年龄段和同城镇的排在前面`, `${num(L.length, 'match', 'matches')}. Same life stage and same town come first.`);
     $('mBody').innerHTML = L.slice(0, 500).map(p => {
       const s = simInfo.get(p.id);
-      return `<tr><td><span class="namelink" data-focus="${p.id}">${esc(nameOf(p))}</span></td><td>${sexLabel[p.sex] || ''}</td><td>${esc(tr(p.age))}</td><td class="sm">${marText(p.id)}</td>`
+      return `<tr><td><span class="namelink" data-focus="${p.id}">${esc(nameOf(p))}</span></td><td>${sexLabel[p.sex] || ''}</td><td>${esc(tr(p.age))}</td><td>${kindCell(p)}</td><td class="sm">${marText(p.id)}</td>`
         + `<td>${s.hh ? `<span class="namelink" data-hh="${s.hh.id}">${esc(s.hh.name || X('(无名)', '(unnamed)'))}</span>` : ''}</td><td>${addrText(s)}</td></tr>`;
     }).join('');
   }
